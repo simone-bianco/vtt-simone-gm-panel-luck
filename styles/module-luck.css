@@ -1,245 +1,449 @@
-﻿/* -------------------------------------------------------------------------- */
-/*  Dice Control                                                               */
-/* -------------------------------------------------------------------------- */
+﻿/* --------------------------------------------------------------------------
+   Simone GM Panel - Luck feature
+   Owned roots: .sgmp-dice-card (panel) and .sgmp-dice-distribution /
+   .sgmp-dice-distribution-empty (DialogV2 probability popup).
+   Core shell, tabs and window chrome are intentionally not styled here.
+   -------------------------------------------------------------------------- */
 
+/* Shared visibility utility, also used by the Sounds playlist modal rows.
+   It stays global on purpose: scoping it would break that existing consumer. */
 .sgmp-hidden {
   display: none !important;
 }
 
-/* â”€â”€ Dice tab â€” single card with internal faction tabs â”€â”€ */
-
 .sgmp-dice-card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.9rem;
-  border: 1px solid var(--sgmp-border);
-  border-radius: 12px;
-  background: var(--sgmp-surface-alt);
-  margin-bottom: 0.75rem;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-light-1, #efece4);
 }
 
-.sgmp-dice-card-header {
+/* -- Header: faction tabs + info ------------------------------------------ */
+
+.sgmp-dice-card .sgmp-dice-card-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  border-bottom: 1px solid var(--sgmp-border);
-  margin: -0.9rem -0.9rem 0;
-  padding: 0 0.9rem 0;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid rgba(224, 200, 160, 0.16);
+  border-radius: 0;
+  background: transparent;
 }
 
-.sgmp-dice-info-btn {
-  all: unset;
-  cursor: help;
-  color: var(--color-text-light-6);
-  font-size: 0.85rem;
-  padding: 0.35rem;
-  border-radius: 4px;
-  transition: color 0.15s, background 0.15s;
-}
-
-.sgmp-dice-info-btn:hover,
-.sgmp-dice-info-btn:focus-visible {
-  color: var(--color-text-light-2);
-  background: color-mix(in srgb, var(--sgmp-accent) 12%, transparent);
-}
-
-.sgmp-dice-faction-tabs {
+.sgmp-dice-card .sgmp-dice-faction-tabs {
   display: flex;
-  gap: 0;
-  flex: 1;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
 }
 
-.sgmp-dice-faction-tab {
+.sgmp-dice-card .sgmp-dice-faction-tab {
   all: unset;
-  padding: 0.5rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--color-text-light-6);
-  cursor: pointer;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 8px 6px;
   border-bottom: 2px solid transparent;
-  transition: color 0.15s, border-color 0.15s;
+  border-radius: 0;
+  color: #a8a193;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
 }
 
-.sgmp-dice-faction-tab.active {
-  color: var(--color-text-light-2);
-  border-bottom-color: var(--sgmp-accent);
+.sgmp-dice-card .sgmp-dice-faction-tab:hover:not(.active) {
+  color: #e3d8c3;
+  background: rgba(216, 167, 79, 0.06);
 }
 
-.sgmp-dice-faction-tab:hover:not(.active) {
-  color: var(--color-text-light-4);
+.sgmp-dice-card .sgmp-dice-faction-tab.active {
+  border-bottom-color: var(--sgmp-accent, #d8a74f);
+  color: #f6eeda;
+  background: transparent;
+  text-shadow: none;
 }
 
-.sgmp-dice-faction-panel {
+.sgmp-dice-card .sgmp-dice-faction-tab:focus-visible {
+  outline: 2px solid var(--sgmp-accent, #d8a74f);
+  outline-offset: -2px;
+}
+
+.sgmp-dice-card .sgmp-dice-info-btn {
+  all: unset;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: #9b9486;
+  font-size: 0.8rem;
+  cursor: help;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.sgmp-dice-card .sgmp-dice-info-btn:hover,
+.sgmp-dice-card .sgmp-dice-info-btn:focus-visible {
+  border-color: rgba(216, 167, 79, 0.4);
+  color: #f0d49b;
+  background: rgba(216, 167, 79, 0.12);
+}
+
+.sgmp-dice-card .sgmp-dice-info-btn:focus-visible {
+  outline: 2px solid var(--sgmp-accent, #d8a74f);
+  outline-offset: 2px;
+}
+
+/* -- Faction panels ------------------------------------------------------- */
+
+.sgmp-dice-card .sgmp-dice-faction-panel {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
-.sgmp-dice-mode-row {
+.sgmp-dice-card .sgmp-dice-faction-panel.sgmp-hidden {
+  display: none;
+}
+
+.sgmp-dice-card .sgmp-dice-mode-row {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  font-weight: 600;
-  font-size: 0.85rem;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  color: #cfc7b8;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
-.sgmp-dice-mode-row select {
-  flex: 1;
-  height: 1.85rem;
-  font-size: 0.82rem;
-  background: var(--sgmp-surface);
-  border: 1px solid var(--sgmp-border);
+.sgmp-dice-card .sgmp-dice-mode-row > span {
+  flex: none;
+}
+
+.sgmp-dice-card .sgmp-dice-mode-row select {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid rgba(224, 200, 160, 0.22);
   border-radius: 6px;
-  color: var(--color-text-light-2);
-  padding: 0 0.4rem;
-}
-
-.sgmp-dice-distribution-btn {
-  all: unset;
-  align-self: flex-start;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--color-text-light-5);
+  color: #f1ead9;
+  background: linear-gradient(180deg, rgba(10, 13, 19, 0.95), rgba(20, 24, 32, 0.95));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--sgmp-border);
-  border-radius: 6px;
-  margin-top: 0.25rem;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
-.sgmp-dice-distribution-btn:hover {
-  color: var(--color-text-light-2);
-  border-color: var(--sgmp-accent);
-  background: color-mix(in srgb, var(--sgmp-accent) 10%, transparent);
+.sgmp-dice-card .sgmp-dice-mode-row select:hover {
+  border-color: rgba(216, 167, 79, 0.45);
 }
 
-/* â”€â”€ Distribution popup â”€â”€ */
+.sgmp-dice-card .sgmp-dice-mode-row select:focus-visible {
+  outline: 2px solid var(--sgmp-accent, #d8a74f);
+  outline-offset: 1px;
+  border-color: var(--sgmp-accent, #d8a74f);
+}
+
+/* -- Sliders -------------------------------------------------------------- */
+
+.sgmp-dice-card .sgmp-dice-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.sgmp-dice-card .sgmp-dice-slider-label {
+  color: #cfc7b8;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.sgmp-dice-card .sgmp-dice-range-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.sgmp-dice-card .sgmp-dice-zero-marker {
+  flex: none;
+  min-width: 9px;
+  color: #8c8578;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+  user-select: none;
+}
+
+.sgmp-dice-card .sgmp-dice-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--sgmp-accent, #d8a74f);
+  cursor: pointer;
+}
+
+.sgmp-dice-card .sgmp-dice-range::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(216, 167, 79, 0.32), rgba(255, 255, 255, 0.1));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.sgmp-dice-card .sgmp-dice-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4.5px;
+  border: 1px solid rgba(38, 27, 10, 0.9);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f6dfae, #d8a74f 55%, #8a6526);
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(216, 167, 79, 0.25);
+}
+
+.sgmp-dice-card .sgmp-dice-range::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(216, 167, 79, 0.32), rgba(255, 255, 255, 0.1));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.sgmp-dice-card .sgmp-dice-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  border: 1px solid rgba(38, 27, 10, 0.9);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f6dfae, #d8a74f 55%, #8a6526);
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(216, 167, 79, 0.25);
+}
+
+.sgmp-dice-card .sgmp-dice-range:focus-visible {
+  outline: 2px solid var(--sgmp-accent, #d8a74f);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+.sgmp-dice-card .sgmp-dice-value {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 30px;
+  height: 20px;
+  padding: 0 2px;
+  border: 0;
+  color: #f0d49b;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -- Distribution trigger ------------------------------------------------- */
+
+.sgmp-dice-card .sgmp-dice-distribution-btn {
+  all: unset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 28px;
+  margin-top: 3px;
+  padding: 6px 10px 3px;
+  border: 0;
+  border-top: 1px solid rgba(224, 200, 160, 0.16);
+  border-radius: 0;
+  color: #d8be85;
+  background: transparent;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.sgmp-dice-card .sgmp-dice-distribution-btn:hover,
+.sgmp-dice-card .sgmp-dice-distribution-btn:focus-visible {
+  border-color: rgba(216, 167, 79, 0.55);
+  color: #fff6e2;
+  background: rgba(216, 167, 79, 0.12);
+}
+
+.sgmp-dice-card .sgmp-dice-distribution-btn:active {
+  transform: translateY(1px);
+}
+
+.sgmp-dice-card .sgmp-dice-distribution-btn:focus-visible {
+  outline: 2px solid var(--sgmp-accent, #d8a74f);
+  outline-offset: 2px;
+}
+
+/* -- Probability distribution popup --------------------------------------- */
 
 .sgmp-dice-distribution {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  padding: 0.5rem 0;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 2px;
+  color: var(--color-text-light-1, #efece4);
 }
 
-.sgmp-dist-section {
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--sgmp-border);
+.sgmp-dice-distribution .sgmp-dist-section {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(224, 200, 160, 0.16);
+  border-radius: 8px;
+  background: linear-gradient(155deg, rgba(28, 33, 42, 0.72), rgba(12, 16, 23, 0.85));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-.sgmp-dist-section:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.sgmp-dist-title {
-  margin: 0 0 0.35rem;
-  font-size: 0.88rem;
+.sgmp-dice-distribution .sgmp-dist-title {
+  margin: 0 0 6px;
+  color: #e9d9b6;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--color-text-light-2);
+  letter-spacing: 0.02em;
+  line-height: 1.25;
 }
 
-.sgmp-dist-stats {
+.sgmp-dice-distribution .sgmp-dist-stats {
   display: flex;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-  font-size: 0.78rem;
-  color: var(--color-text-light-5);
   flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0 0 7px;
 }
 
-.sgmp-dist-bars {
+.sgmp-dice-distribution .sgmp-dist-stats > span {
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 4px;
+  color: #b9b1a1;
+  background: rgba(0, 0, 0, 0.28);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.sgmp-dice-distribution .sgmp-dist-bars {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-}
-
-.sgmp-dist-bar-row {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.72rem;
-}
-
-.sgmp-dist-face {
-  min-width: 1.8em;
-  text-align: right;
-  font-weight: 600;
-  color: var(--color-text-light-6);
-}
-
-.sgmp-dist-bar {
-  height: 10px;
-  background: var(--sgmp-accent);
-  border-radius: 3px;
-  transition: width 0.2s;
+  gap: 2px;
   min-width: 0;
 }
 
-.sgmp-dist-pct {
-  min-width: 2.8em;
-  color: var(--color-text-light-5);
+.sgmp-dice-distribution .sgmp-dist-bar-row {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr) 3.2em;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sgmp-dice-distribution .sgmp-dist-face {
+  color: #cfc4ad;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sgmp-dice-distribution .sgmp-dist-bar {
+  justify-self: start;
+  height: 8px;
+  min-width: 2px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #8a6526, var(--sgmp-accent, #d8a74f));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: width 180ms ease;
+}
+
+.sgmp-dice-distribution .sgmp-dist-pct {
+  color: #b9b1a1;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .sgmp-dice-distribution-empty {
-  padding: 1rem;
-  text-align: center;
-  color: var(--color-text-light-6);
-  font-style: italic;
-}
-
-.sgmp-dice-card-title {
-  margin: 0 0 0.25rem;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--color-text-light-2);
-  border-bottom: 1px solid var(--sgmp-border);
-  padding-bottom: 0.4rem;
-}
-
-.sgmp-dice-slider-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.sgmp-dice-slider-label {
-  font-weight: 600;
-  font-size: 0.85rem;
-  color: var(--color-text-light-5);
-}
-
-.sgmp-dice-range-row {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.sgmp-dice-range {
-  flex: 1;
   margin: 0;
-  accent-color: var(--sgmp-accent);
-}
-
-.sgmp-dice-value {
-  min-width: 2.4em;
+  padding: 18px 14px;
+  border: 1px dashed rgba(216, 167, 79, 0.24);
+  border-radius: 8px;
+  color: #a9a193;
+  background: rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.4;
   text-align: center;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-light-2);
 }
 
-.sgmp-dice-hint {
-  font-size: 0.82rem;
-}
-
-.sgmp-dice-zero-marker {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--color-text-light-6);
-  min-width: 1em;
-  text-align: right;
-  user-select: none;
+@media (prefers-reduced-motion: reduce) {
+  .sgmp-dice-card .sgmp-dice-faction-tab,
+  .sgmp-dice-card .sgmp-dice-info-btn,
+  .sgmp-dice-card .sgmp-dice-mode-row select,
+  .sgmp-dice-card .sgmp-dice-distribution-btn,
+  .sgmp-dice-distribution .sgmp-dist-bar {
+    transition: none;
+  }
 }
