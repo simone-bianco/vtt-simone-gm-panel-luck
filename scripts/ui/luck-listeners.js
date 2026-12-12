@@ -139,7 +139,7 @@ function _attachDistributionListeners(element, addCleanup) {
       faction === "allies" ? "SIMONE_GM_PANEL.Luck.Allies" : "SIMONE_GM_PANEL.Luck.Enemies",
     );
 
-    await showDistributionPopup(factionLabel, attackLuck, abilityLuck, damageLuck);
+    await showDistributionPopup(factionLabel, attackLuck, abilityLuck, damageLuck, element);
   });
 
   if (removeDelegate) addCleanup(removeDelegate);
@@ -148,7 +148,7 @@ function _attachDistributionListeners(element, addCleanup) {
 /**
  * Open a DialogV2 showing the probability distribution for the current luck values.
  */
-async function showDistributionPopup(factionLabel, attackLuck, abilityLuck, damageLuck) {
+async function showDistributionPopup(factionLabel, attackLuck, abilityLuck, damageLuck, element) {
   const content = _buildDistributionContent(attackLuck, abilityLuck, damageLuck);
 
   const dialog = new foundry.applications.api.DialogV2({
@@ -164,7 +164,9 @@ async function showDistributionPopup(factionLabel, attackLuck, abilityLuck, dama
     position: { width: 420, height: "auto" },
   });
 
-  await dialog.render({ force: true });
+  const parent = foundry.applications.instances.get(element.id);
+  if (parent) await parent.renderChild(dialog);
+  else await dialog.render({ force: true });
 }
 
 /**
